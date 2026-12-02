@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d0824">
+<title>夜ふかし大明神</title>
+<style>
+  :root {
+    --bg1: #070418;
+    --bg2: #160c3d;
+    --bg3: #2e1559;
+    --shu: #e0392b;       /* 朱（鳥居の色） */
+    --shu-deep: #9e1f17;
+    --gold: #f2c968;
+    --gold-hi: #fff0bf;
+    --text: #f6efff;
+    --muted: #a99bc9;
+    --row: 76px;
+    --serif: "Hiragino Mincho ProN", "Hiragino Mincho Pro", "Yu Mincho", "YuMincho", "Noto Serif JP", "Noto Serif CJK JP", serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif;
+    color: var(--text);
+    background:
+      radial-gradient(ellipse 120% 55% at 50% 112%, rgba(224, 57, 43, .28), transparent 60%),
+      radial-gradient(ellipse 110% 60% at 50% 105%, rgba(120, 50, 200, .40), transparent 65%),
+      radial-gradient(ellipse 80% 45% at 85% -10%, rgba(242, 201, 104, .12), transparent 60%),
+      linear-gradient(180deg, var(--bg1) 0%, var(--bg2) 55%, var(--bg3) 100%);
+    background-attachment: fixed;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #stars { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+  .star {
+    position: absolute; border-radius: 50%; background: #fff;
+    animation: twinkle var(--d, 3s) ease-in-out infinite;
+    animation-delay: var(--delay, 0s);
+  }
+  @keyframes twinkle { 0%,100% { opacity: .15; } 50% { opacity: .9; } }
+  .moon {
+    position: fixed; top: 28px; right: 22px; width: 54px; height: 54px; border-radius: 50%;
+    box-shadow: -12px 8px 0 0 #fff3c9;
+    filter: drop-shadow(0 0 14px rgba(255, 236, 170, .55));
+    transform: rotate(-20deg);
+    pointer-events: none; z-index: 0; opacity: .9;
+  }
+
+  /* 遠景の鳥居シルエット */
+  .far-torii {
+    position: fixed; left: 50%; bottom: -6px; transform: translateX(-50%);
+    width: min(140vw, 760px); height: auto;
+    pointer-events: none; z-index: 0; opacity: .16;
+  }
+
+  main {
+    position: relative; z-index: 1;
+    width: 100%; max-width: 460px;
+    padding: 30px 18px 24px;
+    display: flex; flex-direction: column; align-items: center; gap: 22px;
+    flex: 1;
+  }
+
+  /* ===== header ===== */
+  .header { display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .torii {
+    width: 96px; height: auto; display: block;
+    filter: drop-shadow(0 0 14px rgba(224, 57, 43, .55)) drop-shadow(0 0 30px rgba(242, 201, 104, .18));
+  }
+  .brand { font-size: 11px; letter-spacing: .3em; color: var(--muted); margin-top: 10px; }
+  h1 {
+    font-family: var(--serif);
+    font-size: clamp(32px, 10vw, 44px);
+    font-weight: 900; letter-spacing: .1em; line-height: 1.2;
+    margin-top: 4px; padding-left: .1em;
+    background: linear-gradient(180deg, var(--gold-hi) 10%, var(--gold) 55%, #c88a2e 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 0 1px rgba(80, 20, 10, .9)) drop-shadow(0 2px 14px rgba(242, 201, 104, .35));
+  }
+  .subtitle {
+    margin-top: 10px;
+    font-family: var(--serif);
+    font-size: 14px; letter-spacing: .12em; color: #e9dcff;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .subtitle::before, .subtitle::after {
+    content: ""; width: 22px; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold));
+  }
+  .subtitle::after { transform: scaleX(-1); }
+
+  /* ===== slot（社殿風フレーム） ===== */
+  .machine {
+    width: 100%;
+    padding: calc(15% - 10px) 14px 14px; /* しめ縄の紙垂の下から提灯が並ぶよう幅に比例 */
+    margin-top: 10px;
+    border-radius: 14px;
+    background:
+      linear-gradient(180deg, rgba(224, 57, 43, .16), rgba(224, 57, 43, .04) 40%, rgba(20, 8, 50, .3)),
+      linear-gradient(160deg, rgba(255,255,255,.08), rgba(255,255,255,.02));
+    border: 3px solid var(--shu);
+    box-shadow:
+      inset 0 0 0 2px rgba(242, 201, 104, .55),
+      inset 0 0 30px rgba(224, 57, 43, .18),
+      0 10px 40px rgba(5, 0, 25, .7);
+    position: relative;
+  }
+  /* 四隅の金具 */
+  .machine::before, .machine::after {
+    content: ""; position: absolute; bottom: -7px; width: 18px; height: 18px;
+    border: 2px solid var(--gold); background: var(--shu-deep);
+    transform: rotate(45deg); box-shadow: 0 0 8px rgba(242, 201, 104, .5);
+  }
+  .machine::before { left: -10px; }
+  .machine::after { right: -10px; }
+  .shimenawa {
+    position: absolute; left: -12px; right: -12px; top: -22px;
+    width: calc(100% + 24px); height: auto;
+    pointer-events: none; z-index: 4;
+    filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .5));
+  }
+  .machine.win { animation: glow 1.2s ease-out; }
+  @keyframes glow {
+    0% { box-shadow: inset 0 0 0 2px rgba(242,201,104,.55), inset 0 0 30px rgba(224,57,43,.18), 0 0 0 rgba(242,201,104,0); }
+    30% { box-shadow: inset 0 0 0 2px rgba(255,240,191,.95), inset 0 0 40px rgba(242,201,104,.35), 0 0 60px rgba(242,201,104,.7); }
+    100% { box-shadow: inset 0 0 0 2px rgba(242,201,104,.55), inset 0 0 30px rgba(224,57,43,.18), 0 10px 40px rgba(5,0,25,.7); }
+  }
+  /* 提灯 */
+  .lamps { display: flex; justify-content: space-between; padding: 0 8px 10px; }
+  .lamp {
+    position: relative;
+    width: 10px; height: 13px; border-radius: 45%;
+    background: linear-gradient(180deg, #7a2a22, #5a1a16);
+    box-shadow: 0 0 3px rgba(224, 57, 43, .4);
+    transition: background .15s, box-shadow .15s;
+  }
+  .lamp::before {
+    content: ""; position: absolute; left: 2px; right: 2px; top: -2px; height: 2px; background: #2a1410; border-radius: 1px;
+  }
+  .machine.spinning .lamp { animation: lampBlink .5s steps(1) infinite; }
+  .machine.spinning .lamp:nth-child(odd) { animation-delay: .25s; }
+  .machine.win .lamp { background: linear-gradient(180deg, #ffd27a, #ff7b3a); box-shadow: 0 0 12px rgba(255, 170, 80, .9); }
+  @keyframes lampBlink {
+    0% { background: linear-gradient(180deg, #ffb35c, #e0392b); box-shadow: 0 0 12px rgba(255, 120, 60, .9); }
+    50% { background: linear-gradient(180deg, #7a2a22, #5a1a16); box-shadow: 0 0 3px rgba(224, 57, 43, .4); }
+  }
+
+  .window {
+    position: relative;
+    height: calc(var(--row) * 3);
+    overflow: hidden;
+    border-radius: 8px;
+    background: linear-gradient(180deg, #0c0622, #1e0f45 50%, #0c0622);
+    border: 2px solid rgba(242, 201, 104, .7);
+  }
+  .window::before, .window::after {
+    content: ""; position: absolute; left: 0; right: 0; height: var(--row); z-index: 2; pointer-events: none;
+  }
+  .window::before { top: 0; background: linear-gradient(180deg, rgba(14,6,32,.95), rgba(14,6,32,.35)); }
+  .window::after { bottom: 0; background: linear-gradient(0deg, rgba(14,6,32,.95), rgba(14,6,32,.35)); }
+  .payline {
+    position: absolute; left: 6px; right: 6px; top: var(--row); height: var(--row); z-index: 3; pointer-events: none;
+    border-top: 1px solid rgba(242, 201, 104, .6);
+    border-bottom: 1px solid rgba(242, 201, 104, .6);
+  }
+  .payline::before, .payline::after {
+    content: ""; position: absolute; top: 50%; transform: translateY(-50%);
+    border: 9px solid transparent;
+  }
+  .payline::before { left: -6px; border-left-color: var(--gold); }
+  .payline::after { right: -6px; border-right-color: var(--gold); }
+
+  .reel { position: absolute; left: 0; right: 0; top: 0; will-change: transform; }
+  .reel.blur { filter: blur(1.2px); }
+  .cell {
+    height: var(--row);
+    display: flex; align-items: center; justify-content: center;
+    padding: 0 28px;
+    font-size: clamp(24px, 7.6vw, 32px);
+    font-weight: 800; letter-spacing: .03em;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    color: #f3eaff;
+    text-shadow: 0 0 12px rgba(170, 130, 255, .5);
+  }
+  .cell.hit { color: var(--gold-hi); text-shadow: 0 0 10px var(--shu), 0 0 24px rgba(242, 201, 104, .75); animation: hitPop .5s ease-out; }
+  @keyframes hitPop { 0% { transform: scale(1); } 40% { transform: scale(1.12); } 100% { transform: scale(1); } }
+
+  /* ===== button ===== */
+  .spin {
+    width: 100%; max-width: 320px;
+    padding: 18px 0;
+    border: none; border-radius: 999px;
+    font-family: var(--serif);
+    font-size: 22px; font-weight: 900; letter-spacing: .14em;
+    color: var(--gold-hi);
+    text-shadow: 0 1px 0 rgba(90, 10, 5, .8);
+    background: linear-gradient(180deg, #f25a45, var(--shu) 45%, #b8271c);
+    border: 2px solid var(--gold);
+    box-shadow: 0 6px 0 #6e140e, 0 12px 30px rgba(224, 57, 43, .4), inset 0 1px 0 rgba(255, 220, 190, .45);
+    cursor: pointer;
+    transition: transform .08s, box-shadow .08s, filter .2s, opacity .2s;
+  }
+  .spin:active:not(:disabled) { transform: translateY(5px); box-shadow: 0 1px 0 #6e140e, 0 6px 18px rgba(224, 57, 43, .35), inset 0 1px 0 rgba(255, 220, 190, .45); }
+  .spin:disabled { filter: grayscale(.45) brightness(.7); cursor: default; }
+  .spin .sub {
+    display: block; margin-top: 3px;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+    font-size: 11px; letter-spacing: .2em; font-weight: 700; opacity: .8; text-shadow: none;
+  }
+
+  /* ===== result ===== */
+  .result {
+    width: 100%; min-height: 10px;
+    text-align: center;
+    display: flex; flex-direction: column; align-items: center; gap: 14px;
+  }
+  .result.hidden { visibility: hidden; }
+  .result.show { animation: rise .55s cubic-bezier(.2, .9, .3, 1.2); }
+  @keyframes rise { from { opacity: 0; transform: translateY(16px) scale(.96); } to { opacity: 1; transform: none; } }
+  .result-title {
+    font-family: var(--serif);
+    font-size: 17px; font-weight: 700; letter-spacing: .3em; padding-left: .3em;
+    color: var(--gold);
+    display: flex; align-items: center; gap: 12px;
+  }
+  .result-title::before, .result-title::after {
+    content: "◆"; font-size: 9px; color: var(--shu);
+  }
+  .result-name {
+    font-family: var(--serif);
+    font-size: 15px; font-weight: 700; line-height: 1.4; letter-spacing: .08em; color: #e9dcff;
+  }
+  .result-name em {
+    display: block; margin-top: 4px;
+    font-style: normal; font-size: clamp(28px, 8.6vw, 36px); font-weight: 900; letter-spacing: .05em;
+    word-break: keep-all; overflow-wrap: anywhere;
+    background: linear-gradient(180deg, var(--gold-hi), var(--gold) 60%, #d79a3a);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 0 12px rgba(242, 201, 104, .35));
+  }
+
+  /* 神託：絵馬 */
+  .ema-wrap { position: relative; padding-top: 18px; width: 100%; max-width: 300px; }
+  .ema-wrap::before { /* 吊り紐 */
+    content: ""; position: absolute; top: 0; left: 50%; width: 34px; height: 30px; transform: translateX(-50%);
+    border: 2px solid var(--shu); border-bottom: none; border-radius: 17px 17px 0 0;
+  }
+  .ema {
+    position: relative;
+    padding: 30px 22px 44px;
+    color: #3b2412;
+    background:
+      repeating-linear-gradient(92deg, rgba(120, 75, 30, .07) 0 3px, transparent 3px 11px),
+      linear-gradient(180deg, #f1d9a8, #ddb97a);
+    clip-path: polygon(50% 0, 100% 24%, 100% 100%, 0 100%, 0 24%);
+    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .45));
+  }
+  .ema::before { /* 紐穴 */
+    content: ""; position: absolute; top: 14px; left: 50%; width: 8px; height: 8px; margin-left: -4px;
+    border-radius: 50%; background: #5a3a1e; box-shadow: inset 0 1px 2px rgba(0,0,0,.6);
+  }
+  .ema-label {
+    display: inline-block; margin-bottom: 6px;
+    font-family: var(--serif); font-size: 11px; font-weight: 700; letter-spacing: .4em; padding-left: .4em;
+    color: var(--shu-deep);
+    border-top: 1px solid rgba(158, 31, 23, .5); border-bottom: 1px solid rgba(158, 31, 23, .5);
+  }
+  .comment {
+    font-family: var(--serif);
+    font-size: 17px; font-weight: 700; line-height: 1.55; letter-spacing: .04em;
+    padding: 0 18px;
+  }
+  .ema-seal {
+    position: absolute; right: 12px; bottom: 10px;
+    width: 30px; height: 30px; display: grid; place-items: center;
+    font-family: var(--serif); font-size: 10px; font-weight: 900; line-height: 1.05; color: #fff4e6;
+    background: rgba(200, 40, 30, .88); border-radius: 4px; transform: rotate(-8deg);
+    box-shadow: inset 0 0 0 2px rgba(255, 230, 210, .5);
+  }
+  .actions { width: 100%; display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+  .btn {
+    display: block; width: 100%;
+    padding: 15px 14px; border-radius: 14px;
+    font-size: 15px; font-weight: 800; text-decoration: none; text-align: center;
+    line-height: 1.35;
+    transition: transform .1s, filter .2s;
+  }
+  .btn:active { transform: scale(.98); }
+  .btn-fanza {
+    color: #fff;
+    background: linear-gradient(90deg, #e2356b, #ff6a8e);
+    box-shadow: 0 6px 20px rgba(226, 53, 107, .35);
+  }
+  .btn-x {
+    color: #fff;
+    background: #0d0d12;
+    border: 1px solid rgba(255,255,255,.25);
+  }
+
+  footer {
+    position: relative; z-index: 1;
+    padding: 18px 12px calc(18px + env(safe-area-inset-bottom));
+    font-size: 11px; color: var(--muted); text-align: center; opacity: .85; line-height: 1.8;
+  }
+  footer .joke { display: block; font-size: 10px; opacity: .75; }
+
+  @media (max-width: 360px) {
+    :root { --row: 66px; }
+    main { padding-top: 22px; gap: 18px; }
+    .torii { width: 80px; }
+    .subtitle { font-size: 12.5px; letter-spacing: .06em; gap: 6px; }
+    .subtitle::before, .subtitle::after { width: 12px; }
+    .spin { font-size: 19px; padding: 16px 0; letter-spacing: .08em; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .star { animation: none; }
+  }
+</style>
+</head>
+<body>
+<div id="stars" aria-hidden="true"></div>
+<div class="moon" aria-hidden="true"></div>
+<svg class="far-torii" viewBox="0 0 120 96" aria-hidden="true" fill="#e0392b">
+  <path d="M2 14 Q60 2 118 14 L116 19 Q60 9 4 19 Z"/>
+  <path d="M6 18 Q60 8 114 18 L112 25 Q60 16 8 25 Z"/>
+  <rect x="10" y="36" width="100" height="6"/>
+  <rect x="57" y="22" width="6" height="14"/>
+  <polygon points="27,22 34,22 35,96 26,96"/>
+  <polygon points="86,22 93,22 94,96 85,96"/>
+</svg>
+
+<main>
+  <header class="header">
+    <svg class="torii" viewBox="0 0 120 96" aria-hidden="true">
+      <defs>
+        <linearGradient id="shuPillar" x1="0" x2="1" y1="0" y2="0">
+          <stop offset="0" stop-color="#a8231a"/>
+          <stop offset=".45" stop-color="#f04a34"/>
+          <stop offset="1" stop-color="#b52a1f"/>
+        </linearGradient>
+        <linearGradient id="shuBeam" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stop-color="#f25a45"/>
+          <stop offset="1" stop-color="#b8271c"/>
+        </linearGradient>
+      </defs>
+      <path d="M2 14 Q60 2 118 14 L116 19 Q60 9 4 19 Z" fill="#1b0d12"/>
+      <path d="M6 18 Q60 8 114 18 L112 25 Q60 16 8 25 Z" fill="url(#shuBeam)"/>
+      <rect x="10" y="36" width="100" height="6" fill="url(#shuBeam)"/>
+      <rect x="57" y="22" width="6" height="14" fill="url(#shuBeam)"/>
+      <polygon points="27,22 34,22 35,90 26,90" fill="url(#shuPillar)"/>
+      <polygon points="86,22 93,22 94,90 85,90" fill="url(#shuPillar)"/>
+      <rect x="24" y="84" width="13" height="7" rx="1" fill="#1b0d12"/>
+      <rect x="83" y="84" width="13" height="7" rx="1" fill="#1b0d12"/>
+      <rect x="52" y="20.5" width="16" height="14" rx="1" fill="#1b0d12" stroke="#f2c968" stroke-width="1.2"/>
+      <text x="60" y="30.6" text-anchor="middle" font-size="8.5" font-weight="700" fill="#f2c968"
+            font-family="Hiragino Mincho ProN, Yu Mincho, Noto Serif JP, serif">夜</text>
+    </svg>
+    <div class="brand">月から日まで夜ふかし</div>
+    <h1>夜ふかし大明神</h1>
+    <p class="subtitle">回せば、今夜の女優のお告げが下る</p>
+  </header>
+
+  <div class="machine" id="machine">
+    <svg class="shimenawa" viewBox="0 0 400 70" aria-hidden="true">
+      <path d="M6 10 Q200 46 394 10" fill="none" stroke="#5e4318" stroke-width="15" stroke-linecap="round"/>
+      <path d="M6 10 Q200 46 394 10" fill="none" stroke="#e6c681" stroke-width="11" stroke-linecap="round"/>
+      <path d="M6 10 Q200 46 394 10" fill="none" stroke="#a9843c" stroke-width="11" stroke-dasharray="4 7"/>
+      <path d="M6 8 Q200 42 394 8" fill="none" stroke="#fff2c8" stroke-width="1.5" stroke-opacity=".55"/>
+      <g fill="#d9b66e">
+        <path d="M137.8 31 h8 l-2 12 h-4 z"/>
+        <path d="M254.2 31 h8 l-2 12 h-4 z"/>
+      </g>
+      <g fill="none" stroke="#fbf8f0" stroke-width="4" stroke-linejoin="miter">
+        <polyline transform="translate(80.1 26)" points="0,0 0,7 7,7 7,14 0,14 0,21 7,21 7,26"/>
+        <polyline transform="translate(196.5 32.5)" points="0,0 0,7 7,7 7,14 0,14 0,21 7,21 7,26"/>
+        <polyline transform="translate(312.9 26)" points="0,0 0,7 7,7 7,14 0,14 0,21 7,21 7,26"/>
+      </g>
+    </svg>
+    <div class="lamps" aria-hidden="true">
+      <span class="lamp"></span><span class="lamp"></span><span class="lamp"></span><span class="lamp"></span>
+      <span class="lamp"></span><span class="lamp"></span><span class="lamp"></span><span class="lamp"></span>
+      <span class="lamp"></span><span class="lamp"></span>
+    </div>
+    <div class="window" aria-live="polite">
+      <div class="reel" id="reel"></div>
+      <div class="payline" aria-hidden="true"></div>
+    </div>
+  </div>
+
+  <button class="spin" id="spinBtn" type="button">お告げを受ける<span class="sub">賽銭不要・何度でも</span></button>
+
+  <section class="result hidden" id="result" aria-live="polite">
+    <div class="result-title">大明神のお告げ</div>
+    <div class="result-name">今夜の女優は<em id="resultName"></em></div>
+    <div class="ema-wrap">
+      <div class="ema">
+        <div class="ema-label">神託</div>
+        <div class="comment" id="resultComment"></div>
+        <div class="ema-seal" aria-hidden="true">大明<br>神印</div>
+      </div>
+    </div>
+    <div class="actions">
+      <a class="btn btn-fanza" id="fanzaLink" href="#" target="_blank" rel="noopener"></a>
+      <a class="btn btn-x" id="shareLink" href="#" target="_blank" rel="noopener">お告げをXでシェア</a>
+    </div>
+  </section>
+</main>
+
+<footer>18歳未満の方は利用できません<span class="joke">※お告げに御利益の保証はありません</span></footer>
+
+<script>
+/* ============================================================
+ * 女優リスト（追加・削除はここだけでOK）
+ * ============================================================ */
+/* 名前 ＋ FANZA女優ID（IDは実サイトで確認済み） */
+const ACTRESSES = [
+  { name: "尾崎えりか", id: "1078618" },
+  { name: "皆月ひかる", id: "1046723" },
+  { name: "沙月恵奈", id: "1064143" },
+  { name: "森日向子", id: "1061586" },
+  { name: "美園和花", id: "1044099" },
+  { name: "羽月乃蒼", id: "1084337" },
+  { name: "弥生みづき", id: "1054168" },
+  { name: "乙アリス", id: "1065724" },
+  { name: "逢沢みゆ", id: "1088602" },
+  { name: "松本いちか", id: "1054998" },
+  { name: "瀬戸環奈", id: "1099472" },
+  { name: "北岡果林", id: "1092427" },
+  { name: "胡桃さくら", id: "1075066" },
+  { name: "天馬ゆい", id: "1069702" },
+  { name: "吉根ゆりあ", id: "1052930" },
+  { name: "優梨まいな", id: "1041759" },
+  { name: "河北彩花", id: "1044864" },
+  { name: "小那海あや", id: "1087621" },
+  { name: "Nia", id: "1069257" },
+  { name: "新井リマ", id: "1069952" },
+  { name: "美咲かんな", id: "1027558" },
+  { name: "柏木こなつ", id: "1075302" },
+  { name: "篠田ゆう", id: "1008785" },
+  { name: "水原みその", id: "1071048" },
+  { name: "倉本すみれ", id: "1072360" },
+  { name: "木下ひまり", id: "1060141" },
+  { name: "依本しおり", id: "1097983" },
+  { name: "有岡みう", id: "1065327" },
+  { name: "虹村ゆみ", id: "1094993" },
+  { name: "流川莉央", id: "1076815" },
+  { name: "月野かすみ", id: "1064154" },
+  { name: "北野未奈", id: "1068671" },
+  { name: "森沢かな", id: "1020685" },
+  { name: "枢木あおい", id: "1039047" },
+  { name: "東條なつ", id: "1059080" },
+  { name: "田中ねね", id: "1060480" },
+  { name: "波多野結衣", id: "26225" },
+  { name: "月乃ルナ", id: "1050439" },
+  { name: "宍戸里帆", id: "1075010" },
+  { name: "小日向みゆう", id: "1084111" },
+  { name: "辻井ほのか", id: "1056460" },
+  { name: "鷲尾めい", id: "1060824" },
+  { name: "大槻ひびき", id: "30130" },
+  { name: "AIKA", id: "1008887" },
+  { name: "川越にこ", id: "1084346" },
+  { name: "末広純", id: "1075675" },
+  { name: "椿りか", id: "1061348" },
+  { name: "佐藤ののか", id: "1038712" },
+  { name: "宝田もなみ", id: "1043832" },
+  { name: "夢乃あいか", id: "1019323" },
+  { name: "彩月七緒", id: "1089946" },
+  { name: "都月るいさ", id: "1078009" },
+  { name: "三上悠亜", id: "1030262" },
+  { name: "新村あかり", id: "1036352" },
+  { name: "姫咲はな", id: "1061659" },
+  { name: "あおいれな", id: "1032774" },
+  { name: "藤森里穂", id: "1058710" },
+  { name: "三田真鈴", id: "1087625" },
+  { name: "稲場るか", id: "1051008" },
+  { name: "楓ふうあ", id: "1071155" },
+  { name: "浜崎真緒", id: "1016525" },
+  { name: "七ツ森りり", id: "1063214" },
+  { name: "miru", id: "1069632" },
+  { name: "浅野こころ", id: "1086581" },
+  { name: "奥田咲", id: "1008965" },
+  { name: "神宮寺ナオ", id: "1041897" },
+  { name: "安達夕莉", id: "1077684" },
+  { name: "花狩まい", id: "1068670" },
+  { name: "花守夏歩", id: "1099813" },
+  { name: "永瀬ゆい", id: "1052094" },
+  { name: "石原希望", id: "1061063" },
+  { name: "推川ゆうり", id: "1020973" },
+  { name: "松本菜奈実", id: "1037168" },
+  { name: "黒島玲衣", id: "1085628" },
+  { name: "七海ひな", id: "1052676" },
+  { name: "明日葉みつは", id: "1084920" },
+  { name: "天月あず", id: "1082666" },
+  { name: "小花のん", id: "1072206" },
+  { name: "百永さりな", id: "1070448" },
+  { name: "田野憂", id: "1093791" },
+  { name: "白上咲花", id: "1092662" },
+  { name: "小梅えな", id: "1053857" },
+  { name: "逢見リカ", id: "1051877" },
+  { name: "榊原萌", id: "1096639" },
+  { name: "金松季歩", id: "1092091" },
+  { name: "有村のぞみ", id: "1043123" },
+  { name: "小宵こなん", id: "1069330" },
+  { name: "本真ゆり", id: "1012910" },
+  { name: "村上悠華", id: "1085934" },
+  { name: "小野坂ゆいか", id: "1093790" },
+  { name: "工藤ララ", id: "1069384" },
+  { name: "さつき芽衣", id: "1062041" },
+  { name: "深田えいみ", id: "1048468" },
+  { name: "未歩なな", id: "1077071" },
+  { name: "幸村泉希", id: "1104612" },
+  { name: "凪ひかる", id: "1080873" },
+  { name: "冬愛ことね", id: "1051459" },
+  { name: "宮城りえ", id: "1079605" },
+  { name: "奏音かのん", id: "1053256" },
+  { name: "うんぱい", id: "1074740" },
+  { name: "明日花キララ", id: "23988" },
+  { name: "あやみ旬果", id: "1016835" },
+  { name: "天使もえ", id: "1025419" },
+  { name: "橋本ありな", id: "1032668" },
+  { name: "吉高寧々", id: "1041095" },
+  { name: "小島みなみ", id: "1010958" },
+  { name: "星宮一花", id: "1048277" },
+  { name: "天川そら", id: "1056220" },
+  { name: "架乃ゆら", id: "1042219" },
+  { name: "本郷愛", id: "1085397" },
+  { name: "山手梨愛", id: "1073118" },
+  { name: "葵いぶき", id: "1061760" },
+  { name: "新ありな", id: "1078619" },
+  { name: "MINAMO", id: "1069697" },
+];
+
+/* スロット表示用の名前一覧 と 名前→ID の対応表（ACTRESSES から自動生成） */
+const ACTRESS_NAMES = ACTRESSES.map((a) => a.name);
+const ACTRESS_ID = Object.fromEntries(ACTRESSES.map((a) => [a.name, a.id]));
+
+/* 一言コメント */
+const COMMENTS = [
+  "今日はこの人で決まり",
+  "朝から引くとは運がいい",
+  "これは夜まで引っ張るやつ",
+  "保存推奨の当たり枠",
+  "迷ったらこれ、正解です",
+  "今夜の予定、埋まりました",
+  "引きが強い。さすがです",
+  "ここで来るか〜という当たり",
+  "明日の寝不足は確定です",
+  "今日の運、ここで使い切った説",
+  "スクショして自慢していい",
+  "夜ふかしの理由ができた",
+];
+
+/* ============================================================
+ * リンク生成（アフィリエイトに差し替える時はここだけ変更）
+ * ============================================================ */
+function buildFanzaUrl(name) {
+  return "https://video.dmm.co.jp/av/list/?actress=" + ACTRESS_ID[name];
+}
+
+function buildShareUrl(name) {
+  const text = "夜ふかし大明神のお告げで今夜の女優は" + name + "でした⛩ @yofukashi_navi_";
+  return "https://twitter.com/intent/tweet?text=" + encodeURIComponent(text);
+}
+
+/* ============================================================
+ * スロット本体
+ * ============================================================ */
+const reel = document.getElementById("reel");
+const machine = document.getElementById("machine");
+const spinBtn = document.getElementById("spinBtn");
+const resultEl = document.getElementById("result");
+const resultName = document.getElementById("resultName");
+const resultComment = document.getElementById("resultComment");
+const fanzaLink = document.getElementById("fanzaLink");
+const shareLink = document.getElementById("shareLink");
+
+const SPIN_MS = 3600;   // 回転時間
+const STEPS = 46;       // 通過する名前の数
+
+let spinning = false;
+let current = pick(ACTRESS_NAMES);
+let lastComment = -1;
+
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+function pickOther(exclude) {
+  if (ACTRESS_NAMES.length < 2) return ACTRESS_NAMES[0];
+  let n;
+  do { n = pick(ACTRESS_NAMES); } while (n === exclude);
+  return n;
+}
+
+function rowHeight() {
+  return parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--row")) || 76;
+}
+
+function renderCells(names) {
+  reel.innerHTML = "";
+  const frag = document.createDocumentFragment();
+  names.forEach((n) => {
+    const d = document.createElement("div");
+    d.className = "cell";
+    d.textContent = n;
+    frag.appendChild(d);
+  });
+  reel.appendChild(frag);
+}
+
+/* 初期表示：中央に current */
+function initReel() {
+  renderCells([pickOther(current), current, pickOther(current)]);
+  reel.style.transform = "translateY(0)";
+}
+
+/* イージング：素早く立ち上がって長く減速、最後にほんの少し行き過ぎて戻る */
+function easeSlot(t) {
+  const s = 1.15;
+  t = t - 1;
+  return t * t * ((s + 1) * t + s) + 1; // easeOutBack
+}
+function easeSpin(t) {
+  // 前半は easeOutQuart 寄りで滑らかに減速、終盤だけ easeOutBack の戻りを合成
+  const quart = 1 - Math.pow(1 - t, 4);
+  const back = easeSlot(t);
+  const w = Math.max(0, (t - 0.75) / 0.25);
+  return quart * (1 - w) + back * w;
+}
+
+function spin() {
+  if (spinning || ACTRESS_NAMES.length === 0) return;
+  spinning = true;
+  spinBtn.disabled = true;
+  machine.classList.remove("win");
+  machine.classList.add("spinning");
+  resultEl.classList.remove("show");
+  resultEl.classList.add("hidden");
+
+  const winner = pick(ACTRESS_NAMES);
+
+  // [上, current, ...ランダム..., winner, 下]
+  const names = [reel.children[0] ? reel.children[0].textContent : pickOther(current), current];
+  let prev = current;
+  for (let i = 0; i < STEPS; i++) {
+    const n = pickOther(prev);
+    names.push(n);
+    prev = n;
+  }
+  if (names[names.length - 1] === winner) names[names.length - 1] = pickOther(winner);
+  names.push(winner);
+  names.push(pickOther(winner));
+  renderCells(names);
+
+  const h = rowHeight();
+  const distance = (names.length - 3) * h; // winner が中央行に来るまで
+  reel.style.transform = "translateY(0)";
+
+  let lastIndex = 0;
+  const start = performance.now();
+
+  function frame(now) {
+    const t = Math.min(1, (now - start) / SPIN_MS);
+    const y = distance * easeSpin(t);
+    reel.style.transform = "translateY(" + (-y) + "px)";
+
+    // 速度が速い間だけブラー
+    const speed = 4 * Math.pow(1 - t, 3); // quart の微分
+    reel.classList.toggle("blur", speed > 0.9);
+
+    // 1行通過ごとに軽いバイブ（対応端末のみ・序盤は省略）
+    const idx = Math.floor(y / h);
+    if (idx !== lastIndex) {
+      lastIndex = idx;
+      if (t > 0.55 && navigator.vibrate) navigator.vibrate(4);
+    }
+
+    if (t < 1) {
+      requestAnimationFrame(frame);
+    } else {
+      reel.style.transform = "translateY(" + (-distance) + "px)";
+      reel.classList.remove("blur");
+      finish(winner);
+    }
+  }
+  requestAnimationFrame(frame);
+}
+
+function finish(winner) {
+  current = winner;
+  const hitCell = reel.children[reel.children.length - 2];
+  if (hitCell) hitCell.classList.add("hit");
+
+  machine.classList.remove("spinning");
+  void machine.offsetWidth;
+  machine.classList.add("win");
+  if (navigator.vibrate) navigator.vibrate([30, 40, 60]);
+
+  // 次回のためにリールを3行に戻す（見た目は同じ）
+  setTimeout(() => {
+    const above = reel.children[reel.children.length - 3].textContent;
+    const below = reel.children[reel.children.length - 1].textContent;
+    renderCells([above, winner, below]);
+    reel.children[1].classList.add("hit");
+    reel.style.transform = "translateY(0)";
+  }, 600);
+
+  showResult(winner);
+  spinning = false;
+  spinBtn.disabled = false;
+  spinBtn.firstChild.textContent = "もう一度お告げを受ける";
+}
+
+function showResult(name) {
+  let ci;
+  do { ci = Math.floor(Math.random() * COMMENTS.length); } while (COMMENTS.length > 1 && ci === lastComment);
+  lastComment = ci;
+
+  resultName.textContent = name;
+  resultComment.textContent = COMMENTS[ci];
+  fanzaLink.href = buildFanzaUrl(name);
+  fanzaLink.textContent = "FANZAで" + name + "の作品を見る";
+  shareLink.href = buildShareUrl(name);
+
+  resultEl.classList.remove("hidden");
+  void resultEl.offsetWidth;
+  resultEl.classList.add("show");
+}
+
+/* 星空 */
+(function makeStars() {
+  const box = document.getElementById("stars");
+  const count = window.innerWidth < 500 ? 70 : 120;
+  const frag = document.createDocumentFragment();
+  for (let i = 0; i < count; i++) {
+    const s = document.createElement("span");
+    s.className = "star";
+    const size = Math.random() < 0.85 ? 1 + Math.random() * 1.2 : 2 + Math.random() * 1.5;
+    s.style.width = s.style.height = size + "px";
+    s.style.left = Math.random() * 100 + "%";
+    s.style.top = Math.random() * 100 + "%";
+    s.style.setProperty("--d", (2 + Math.random() * 4).toFixed(2) + "s");
+    s.style.setProperty("--delay", (-Math.random() * 6).toFixed(2) + "s");
+    if (size > 2) s.style.boxShadow = "0 0 6px rgba(255,255,255,.8)";
+    frag.appendChild(s);
+  }
+  box.appendChild(frag);
+})();
+
+spinBtn.addEventListener("click", spin);
+initReel();
+</script>
+</body>
+</html>
