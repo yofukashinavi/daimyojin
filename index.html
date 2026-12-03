@@ -310,6 +310,7 @@
     font-size: 11px; color: var(--muted); text-align: center; opacity: .85; line-height: 1.8;
   }
   footer .joke { display: block; font-size: 10px; opacity: .75; }
+  footer .credit { display: block; font-size: 10px; opacity: .6; }
 
   @media (max-width: 360px) {
     :root { --row: 66px; }
@@ -413,7 +414,7 @@
   </section>
 </main>
 
-<footer>18歳未満の方は利用できません<span class="joke">※お告げに御利益の保証はありません</span></footer>
+<footer>18歳未満の方は利用できません<span class="joke">※お告げに御利益の保証はありません</span><span class="credit">作品データ提供：FANZA</span></footer>
 
 <script>
 /* ============================================================
@@ -541,6 +542,124 @@ const ACTRESSES = [
 const ACTRESS_NAMES = ACTRESSES.map((a) => a.name);
 const ACTRESS_ID = Object.fromEntries(ACTRESSES.map((a) => [a.name, a.id]));
 
+/* 女優名 → 代表作の content_id（hidden_files/slot-works.json から生成・114件） */
+const WORK_ID = {
+  "尾崎えりか": "dass00096",
+  "皆月ひかる": "miab00159",
+  "沙月恵奈": "savr01253",
+  "森日向子": "mizd00324",
+  "美園和花": "lulu00345",
+  "羽月乃蒼": "ymdd00473",
+  "弥生みづき": "miaa00784",
+  "乙アリス": "miaa00709",
+  "逢沢みゆ": "cjvr00070",
+  "松本いちか": "mida00410",
+  "瀬戸環奈": "sivr00444",
+  "北岡果林": "sqte00628",
+  "胡桃さくら": "miab00274",
+  "天馬ゆい": "bban00618",
+  "吉根ゆりあ": "miaa00742",
+  "優梨まいな": "kavr00350",
+  "河北彩花": "snos00422",
+  "小那海あや": "pxvrw00017",
+  "Nia": "cawd00253",
+  "新井リマ": "miab00356",
+  "美咲かんな": "dvaj00658",
+  "柏木こなつ": "hmn00386",
+  "篠田ゆう": "miaa00607",
+  "水原みその": "mimk00102",
+  "倉本すみれ": "shkd00994",
+  "木下ひまり": "miab00103",
+  "依本しおり": "sqte00633",
+  "有岡みう": "cawd00911",
+  "虹村ゆみ": "savr00864",
+  "流川莉央": "ymdd00480",
+  "月野かすみ": "waaa00077",
+  "北野未奈": "jufe00467",
+  "森沢かな": "miaa00907",
+  "枢木あおい": "mudr00079",
+  "東條なつ": "hmn00469",
+  "田中ねね": "mizd00231",
+  "波多野結衣": "sora00646",
+  "月乃ルナ": "miaa00431",
+  "宍戸里帆": "midv00875",
+  "小日向みゆう": "snos00488",
+  "辻井ほのか": "meyd00613",
+  "鷲尾めい": "ofje00577",
+  "大槻ひびき": "dass00262",
+  "AIKA": "cjod00266",
+  "川越にこ": "sivr00556",
+  "末広純": "miaa00993",
+  "椿りか": "wavr00247",
+  "佐藤ののか": "mucd00244",
+  "宝田もなみ": "h_173gret00034",
+  "夢乃あいか": "snos00199",
+  "彩月七緒": "1start00463",
+  "都月るいさ": "yuj00051",
+  "三上悠亜": "snis00825",
+  "新村あかり": "miab00115",
+  "姫咲はな": "rki00771",
+  "あおいれな": "mvsd00309",
+  "藤森里穂": "miaa00483",
+  "三田真鈴": "sivr00556",
+  "稲場るか": "h_1231ss00008",
+  "楓ふうあ": "snos00494",
+  "浜崎真緒": "cjvr00033",
+  "七ツ森りり": "ssis00667",
+  "miru": "sone00338",
+  "浅野こころ": "sivr00556",
+  "奥田咲": "snos00513",
+  "神宮寺ナオ": "midv00522",
+  "安達夕莉": "snos00286",
+  "花狩まい": "miab00046",
+  "花守夏歩": "1namh00064",
+  "永瀬ゆい": "waaa00011",
+  "石原希望": "midv00176",
+  "推川ゆうり": "h_047wa00508",
+  "松本菜奈実": "pppd00938",
+  "黒島玲衣": "dsod00157",
+  "七海ひな": "wanz00982",
+  "明日葉みつは": "snos00150",
+  "天月あず": "mimk00158",
+  "小花のん": "pppe00107",
+  "百永さりな": "dass00481",
+  "田野憂": "sone00675",
+  "白上咲花": "fway00031",
+  "小梅えな": "miaa00557",
+  "逢見リカ": "1dldss00587",
+  "榊原萌": "sone00537",
+  "金松季歩": "snos00458",
+  "有村のぞみ": "1ang00020",
+  "小宵こなん": "ofje00412",
+  "本真ゆり": "miaa00376",
+  "村上悠華": "sivr00476",
+  "小野坂ゆいか": "nsfs00401",
+  "工藤ララ": "mudr00169",
+  "さつき芽衣": "pppe00067",
+  "深田えいみ": "waaa00072",
+  "未歩なな": "ssis00917",
+  "幸村泉希": "ymdd00517",
+  "凪ひかる": "sone00248",
+  "冬愛ことね": "1sun00056a",
+  "宮城りえ": "fcvr00056",
+  "奏音かのん": "hndb00181",
+  "うんぱい": "mihd00013",
+  "明日花キララ": "ofje00191",
+  "あやみ旬果": "ssni00426",
+  "天使もえ": "snis00909",
+  "橋本ありな": "ssni00456",
+  "吉高寧々": "ofje00275",
+  "小島みなみ": "ofje00638",
+  "星宮一花": "adn00740",
+  "天川そら": "miaa00966",
+  "架乃ゆら": "sivr00066",
+  "本郷愛": "sone00318",
+  "山手梨愛": "ssis00765",
+  "葵いぶき": "midv00597",
+  "新ありな": "mdvr00374",
+  "MINAMO": "13dsvr01786",
+};
+
 /* 一言コメント */
 const COMMENTS = [
   "今日はこの人で決まり",
@@ -560,7 +679,14 @@ const COMMENTS = [
 /* ============================================================
  * リンク生成（アフィリエイトに差し替える時はここだけ変更）
  * ============================================================ */
+const AF_ID = "yofukasina-001";
 function buildFanzaUrl(name) {
+  const cid = WORK_ID[name];
+  if (cid) {
+    const lurl = "https://video.dmm.co.jp/av/content/?id=" + cid;
+    return "https://al.fanza.co.jp/?lurl=" + encodeURIComponent(lurl) +
+      "&af_id=" + AF_ID + "&ch=search_link&ch_id=package_text";
+  }
   return "https://video.dmm.co.jp/av/list/?actress=" + ACTRESS_ID[name];
 }
 
@@ -724,7 +850,7 @@ function showResult(name) {
   resultName.textContent = name;
   resultComment.textContent = COMMENTS[ci];
   fanzaLink.href = buildFanzaUrl(name);
-  fanzaLink.textContent = "FANZAで" + name + "の作品を見る";
+  fanzaLink.textContent = "FANZAで代表作を見る";
   shareLink.href = buildShareUrl(name);
 
   resultEl.classList.remove("hidden");
